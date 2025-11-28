@@ -1,47 +1,77 @@
+<?php
+session_start();
+require_once __DIR__ . "/../config/conexion.php";
+
+$error = '';
+$success = '';
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $nombre = $_POST['nombre'];
+    $email = $_POST['email'];
+    $telefono = $_POST['telefono'];
+    $rol = $_POST['rol'];
+    $password = $_POST['contraseña'];
+
+    $pdo = Database::connect();
+
+    // Verifica si el email ya existe
+    $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE email = ?");
+    $stmt->execute([$email]);
+    if ($stmt->fetch()) {
+        $error = "El email ya está registrado.";
+    } else {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+
+        $stmt = $pdo->prepare("INSERT INTO usuarios (nombre, email, telefono, rol, contraseña) VALUES (?, ?, ?, ?, ?)");
+        if ($stmt->execute([$nombre, $email, $telefono, $rol, $hash])) {
+            $success = "Usuario registrado con éxito. <a href='login.php'>Inicia sesión</a>";
+        } else {
+            $error = "Error al registrar el usuario.";
+        }
+    }
+}
+?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Registrar</title>
+  <title>Registro</title>
   <link rel="stylesheet" href="../css/registro.css">
 </head>
 <body>
   <div class="registro-container">
-    <form action="registro.php" class="formulario" method = "POST">
-      <h2 class="titulo">¡Regístrate!</h2>
+    <h2>¡Regístrate!</h2>
 
-      <div class="campo">
-        <label for="nombre">Nombre Completo</label>
-        <input type="text" id="nombre" name="nombre" class="input" required>
-      </div>
+    <?php if ($error): ?>
+      <p style="color:red;"><?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
 
-      <div class="campo">
-        <label for="email">Correo Electrónico</label>
-        <input type="email" id="email" name="email" class="input" required>
-      </div>
+    <?php if ($success): ?>
+      <p style="color:green;"><?= $success ?></p>
+    <?php endif; ?>
 
-      <div class="campo">
-        <label for="telefono">Teléfono</label>
-        <input type="text" id="telefono" name="telefono" class="input" required>
-      </div>
+    <form action="" method="POST">
+      <label>Nombre</label>
+      <input type="text" name="nombre" required>
 
-      <div class="campo">
-        <label for="rol">Rol</label>
-        <select id="rol" name="rol" class="input" required>
-            <option value=""> Seleccionar</option>
-            <option value="usuario">Usuario</option>
-            <option value="admin">Administrador</option>
-       </select>
-      </div>
+      <label>Email</label>
+      <input type="email" name="email" required>
 
-      <div class="campo">
-        <label for="contraseña">Contraseña</label>
-        <input type="password" id="contraseña" name="contraseña" class="input" required>
-      </div>
+      <label>Teléfono</label>
+      <input type="text" name="telefono" required>
 
-      <div class="boton">
-        <input type="submit" value="Enviar">
-      </div>
+      <label>Rol</label>
+      <select name="rol" required>
+        <option value="">Seleccionar</option>
+        <option value="Usuario">Usuario</option>
+        <option value="Admin">Admin</option>
+      </select>
+
+      <label>Contraseña</label>
+      <input type="password" name="contraseña" required>
+
+      <button type="submit">Registrarse</button>
     </form>
   </div>
 </body>

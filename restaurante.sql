@@ -26,6 +26,8 @@ SET time_zone = "+00:00";
 --
 -- Estructura de tabla para la tabla `clientes`
 --
+USE restaurante;
+
 
 CREATE TABLE `clientes` (
   `id_cliente` int(5) NOT NULL,
@@ -276,3 +278,12 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+
+INSERT INTO `usuarios` (`nombre`, `email`, `telefono`, `rol`, `contraseña`) VALUES
+('Admin', 'julio@correo.com', '0123456789', 'Admin', '$2y$10$EjemploHashDePassword'),
+('Usuario', 'user@correo.com', '9876543210', 'Usuario', '$2y$10$EjemploHashDePassword');
+
+
+ALTER TABLE `usuarios`
+MODIFY `id_usuario` INT(10) NOT NULL AUTO_INCREMENT;
